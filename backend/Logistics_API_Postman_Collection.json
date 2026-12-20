@@ -1,0 +1,605 @@
+{
+  "info": {
+    "name": "Logistics Shipment Tracking API",
+    "_postman_id": "a7f2a1d4-6b3e-4c11-9b81-202612120001",
+    "description": "End-to-end REST API test suite for Logistics Shipment and Delivery Tracking System (Spring Boot + MySQL).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080/api" },
+    { "key": "createdCustomerId", "value": "" },
+    { "key": "createdDriverId", "value": "" },
+    { "key": "createdHubId", "value": "" },
+    { "key": "createdShipmentId", "value": "" },
+    { "key": "createdTrackingNumber", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Dashboard",
+      "item": [
+        {
+          "name": "GET Dashboard Summary",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200 OK', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Dashboard metrics exist', () => {",
+                  "  pm.expect(body).to.have.property('totalShipments');",
+                  "  pm.expect(body).to.have.property('statusDistribution');",
+                  "  pm.expect(body.overdueShipments).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/dashboard/summary"
+          }
+        },
+        {
+          "name": "GET Status Distribution",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Returns array of statuses', () => pm.expect(pm.response.json()).to.be.an('array'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/dashboard/status-distribution"
+          }
+        },
+        {
+          "name": "GET Overdue Shipments",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200 OK', () => pm.response.to.have.status(200));",
+                  "const rows = pm.response.json();",
+                  "pm.test('Delivered shipments excluded from overdue', () => {",
+                  "  rows.forEach(s => pm.expect(s.shipmentStatus).to.not.eql('DELIVERED'));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/dashboard/overdue-shipments"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Customers",
+      "item": [
+        {
+          "name": "GET All Customers",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Customers list is non-empty', () => pm.expect(pm.response.json().length).to.be.above(0));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/customers"
+          }
+        },
+        {
+          "name": "POST Create Customer (Success)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201 Created', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set('createdCustomerId', body.customerId);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerCode\": \"CUST-PM01\",\n  \"name\": \"Postman Verification Logistics\",\n  \"phone\": \"+91-9845099887\",\n  \"email\": \"verify@postmanlogistics.in\",\n  \"customerType\": \"CORPORATE\"\n}"
+            },
+            "url": "{{baseUrl}}/customers"
+          }
+        },
+        {
+          "name": "GET Customer By ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Status is 200 OK', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/customers/{{createdCustomerId}}"
+          }
+        },
+        {
+          "name": "PUT Update Customer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Name updated', () => pm.expect(pm.response.json().name).to.eql('Postman Logistics Updated'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerCode\": \"CUST-PM01\",\n  \"name\": \"Postman Logistics Updated\",\n  \"phone\": \"+91-9845099887\",\n  \"email\": \"verify@postmanlogistics.in\",\n  \"customerType\": \"ENTERPRISE\"\n}"
+            },
+            "url": "{{baseUrl}}/customers/{{createdCustomerId}}"
+          }
+        },
+        {
+          "name": "DELETE Customer (Permitted)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Status is 204 No Content', () => pm.response.to.have.status(204));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/customers/{{createdCustomerId}}"
+          }
+        },
+        {
+          "name": "DELETE Customer With Shipments (409 Conflict)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Status is 409 Conflict', () => pm.response.to.have.status(409));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/customers/1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Drivers",
+      "item": [
+        {
+          "name": "GET All Drivers",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Status is 200 OK', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/drivers" }
+        },
+        {
+          "name": "POST Create Driver",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201 Created', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('createdDriverId', pm.response.json().driverId);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"driverCode\": \"DRV-PM01\",\n  \"fullName\": \"Rajesh Kulkarni\",\n  \"phone\": \"+91-9886011220\",\n  \"licenceNumber\": \"KA03-2026008812\",\n  \"availabilityStatus\": \"AVAILABLE\"\n}"
+            },
+            "url": "{{baseUrl}}/drivers"
+          }
+        },
+        {
+          "name": "PATCH Update Driver Availability",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Availability updated', () => pm.expect(pm.response.json().availabilityStatus).to.eql('ON_DUTY'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"availabilityStatus\": \"ON_DUTY\"\n}" },
+            "url": "{{baseUrl}}/drivers/{{createdDriverId}}/availability"
+          }
+        },
+        {
+          "name": "DELETE Driver (Permitted)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Status is 204 No Content', () => pm.response.to.have.status(204));"]
+              }
+            }
+          ],
+          "request": { "method": "DELETE", "header": [], "url": "{{baseUrl}}/drivers/{{createdDriverId}}" }
+        }
+      ]
+    },
+    {
+      "name": "4. Hubs",
+      "item": [
+        {
+          "name": "GET All Hubs",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Status is 200 OK', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/hubs" }
+        },
+        {
+          "name": "POST Create Hub",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201 Created', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('createdHubId', pm.response.json().hubId);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"hubCode\": \"HUB-AMD\",\n  \"hubName\": \"Ahmedabad West Freight Hub\",\n  \"city\": \"Ahmedabad\",\n  \"address\": \"Plot 15, Sanand Logistics Zone, Ahmedabad\",\n  \"contactNumber\": \"+91-79-26581099\"\n}"
+            },
+            "url": "{{baseUrl}}/hubs"
+          }
+        },
+        {
+          "name": "PUT Update Hub",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Status is 200 OK', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"hubCode\": \"HUB-AMD\",\n  \"hubName\": \"Ahmedabad Central Freight Hub\",\n  \"city\": \"Ahmedabad\",\n  \"address\": \"Plot 15, Sanand Logistics Zone, Ahmedabad\",\n  \"contactNumber\": \"+91-79-26581099\"\n}"
+            },
+            "url": "{{baseUrl}}/hubs/{{createdHubId}}"
+          }
+        },
+        {
+          "name": "DELETE Hub (Permitted)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Status is 204 No Content', () => pm.response.to.have.status(204));"]
+              }
+            }
+          ],
+          "request": { "method": "DELETE", "header": [], "url": "{{baseUrl}}/hubs/{{createdHubId}}" }
+        }
+      ]
+    },
+    {
+      "name": "5. Shipments & Tracking",
+      "item": [
+        {
+          "name": "GET Generate Unique Tracking Number",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200 OK', () => pm.response.to.have.status(200));",
+                  "const tn = pm.response.json().trackingNumber;",
+                  "pm.test('Tracking number returned', () => pm.expect(tn).to.match(/^TRK-/));",
+                  "pm.collectionVariables.set('createdTrackingNumber', tn);"
+                ]
+              }
+            }
+          ],
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/shipments/generate-tracking-number" }
+        },
+        {
+          "name": "POST Create Shipment (Success)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201 Created', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set('createdShipmentId', body.shipmentId);",
+                  "pm.test('Initial status is REGISTERED', () => pm.expect(body.shipmentStatus).to.eql('REGISTERED'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"trackingNumber\": \"{{createdTrackingNumber}}\",\n  \"customerId\": 1,\n  \"driverId\": 3,\n  \"originHubId\": 1,\n  \"destinationAddress\": \"88 Brigade Road, Shanthala Nagar\",\n  \"destinationCity\": \"Bengaluru\",\n  \"expectedDeliveryDate\": \"2026-12-20\",\n  \"weight\": 11.40,\n  \"remarks\": \"Created via Postman API test suite\",\n  \"updatedBy\": \"postman-runner\"\n}"
+            },
+            "url": "{{baseUrl}}/shipments"
+          }
+        },
+        {
+          "name": "POST Create Shipment Duplicate Tracking (409 Conflict)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Duplicate tracking rejected with 409', () => pm.response.to.have.status(409));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"trackingNumber\": \"{{createdTrackingNumber}}\",\n  \"customerId\": 1,\n  \"originHubId\": 1,\n  \"destinationAddress\": \"Duplicate Test\",\n  \"destinationCity\": \"Bengaluru\",\n  \"expectedDeliveryDate\": \"2026-12-20\",\n  \"weight\": 5.00\n}"
+            },
+            "url": "{{baseUrl}}/shipments"
+          }
+        },
+        {
+          "name": "POST Create Shipment Invalid Past Date (400 Bad Request)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Past expected delivery date rejected with 400', () => pm.response.to.have.status(400));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": 1,\n  \"originHubId\": 1,\n  \"destinationAddress\": \"Past Date Test\",\n  \"destinationCity\": \"Mumbai\",\n  \"expectedDeliveryDate\": \"2025-01-01\",\n  \"weight\": 4.50\n}"
+            },
+            "url": "{{baseUrl}}/shipments"
+          }
+        },
+        {
+          "name": "PUT Update Shipment & Reassign Driver",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Driver reassigned to ID 4', () => pm.expect(pm.response.json().driverId).to.eql(4));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"trackingNumber\": \"{{createdTrackingNumber}}\",\n  \"customerId\": 1,\n  \"driverId\": 4,\n  \"originHubId\": 1,\n  \"destinationAddress\": \"88 Brigade Road, Shanthala Nagar\",\n  \"destinationCity\": \"Bengaluru\",\n  \"expectedDeliveryDate\": \"2026-12-22\",\n  \"weight\": 12.00\n}"
+            },
+            "url": "{{baseUrl}}/shipments/{{createdShipmentId}}"
+          }
+        },
+        {
+          "name": "POST Tracking Event Invalid Transition (400 Bad Request)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Invalid REGISTERED -> DELIVERED transition rejected (400)', () => pm.response.to.have.status(400));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"shipmentId\": {{createdShipmentId}},\n  \"eventStatus\": \"DELIVERED\",\n  \"hubId\": 1,\n  \"remarks\": \"Invalid direct jump to DELIVERED\",\n  \"updatedBy\": \"postman-runner\"\n}"
+            },
+            "url": "{{baseUrl}}/tracking-events"
+          }
+        },
+        {
+          "name": "POST Tracking Event PICKED_UP (Success)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201 Created', () => pm.response.to.have.status(201));",
+                  "pm.test('Event status is PICKED_UP', () => pm.expect(pm.response.json().eventStatus).to.eql('PICKED_UP'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"shipmentId\": {{createdShipmentId}},\n  \"eventStatus\": \"PICKED_UP\",\n  \"hubId\": 1,\n  \"remarks\": \"Collected from Apex Electronics dock by Suresh Patil.\",\n  \"updatedBy\": \"Suresh Patil\"\n}"
+            },
+            "url": "{{baseUrl}}/tracking-events"
+          }
+        },
+        {
+          "name": "POST Tracking Event IN_TRANSIT (Success)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Status is 201 Created', () => pm.response.to.have.status(201));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"shipmentId\": {{createdShipmentId}},\n  \"eventStatus\": \"IN_TRANSIT\",\n  \"hubId\": 2,\n  \"remarks\": \"Departed origin hub for line-haul transit.\",\n  \"updatedBy\": \"BLR-Ops-Desk\"\n}"
+            },
+            "url": "{{baseUrl}}/tracking-events"
+          }
+        },
+        {
+          "name": "GET Shipment Tracking Timeline",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200 OK', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Shipment status synced to IN_TRANSIT', () => pm.expect(body.shipment.shipmentStatus).to.eql('IN_TRANSIT'));",
+                  "pm.test('Timeline contains 3 chronological events', () => pm.expect(body.events.length).to.eql(3));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/shipments/{{createdTrackingNumber}}/timeline"
+          }
+        },
+        {
+          "name": "DELETE Shipment With Tracking History (409 Conflict)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Deletion of shipment with tracking history blocked (409)', () => pm.response.to.have.status(409));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/shipments/{{createdShipmentId}}"
+          }
+        },
+        {
+          "name": "GET All Tracking Events",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Status is 200 OK', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/tracking-events"
+          }
+        }
+      ]
+    }
+  ]
+}

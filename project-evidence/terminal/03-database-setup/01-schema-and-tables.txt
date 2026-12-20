@@ -1,0 +1,65 @@
+﻿+------------------------+
+| Tables_in_logistics_db |
++------------------------+
+| customers              |
+| drivers                |
+| hubs                   |
+| shipments              |
+| tracking_events        |
++------------------------+
++---------------+--------------+------+-----+---------+----------------+
+| Field         | Type         | Null | Key | Default | Extra          |
++---------------+--------------+------+-----+---------+----------------+
+| customer_id   | bigint       | NO   | PRI | NULL    | auto_increment |
+| customer_code | varchar(30)  | NO   | UNI | NULL    |                |
+| name          | varchar(120) | NO   | MUL | NULL    |                |
+| phone         | varchar(25)  | NO   |     | NULL    |                |
+| email         | varchar(120) | NO   | MUL | NULL    |                |
+| customer_type | varchar(30)  | NO   | MUL | NULL    |                |
++---------------+--------------+------+-----+---------+----------------+
++---------------------+--------------+------+-----+---------+----------------+
+| Field               | Type         | Null | Key | Default | Extra          |
++---------------------+--------------+------+-----+---------+----------------+
+| driver_id           | bigint       | NO   | PRI | NULL    | auto_increment |
+| driver_code         | varchar(30)  | NO   | UNI | NULL    |                |
+| full_name           | varchar(120) | NO   | MUL | NULL    |                |
+| phone               | varchar(25)  | NO   |     | NULL    |                |
+| licence_number      | varchar(50)  | NO   | UNI | NULL    |                |
+| availability_status | varchar(30)  | NO   | MUL | NULL    |                |
++---------------------+--------------+------+-----+---------+----------------+
++----------------+--------------+------+-----+---------+----------------+
+| Field          | Type         | Null | Key | Default | Extra          |
++----------------+--------------+------+-----+---------+----------------+
+| hub_id         | bigint       | NO   | PRI | NULL    | auto_increment |
+| hub_code       | varchar(30)  | NO   | UNI | NULL    |                |
+| hub_name       | varchar(120) | NO   | MUL | NULL    |                |
+| city           | varchar(80)  | NO   | MUL | NULL    |                |
+| address        | varchar(255) | NO   |     | NULL    |                |
+| contact_number | varchar(25)  | NO   |     | NULL    |                |
++----------------+--------------+------+-----+---------+----------------+
++------------------------+---------------+------+-----+---------+----------------+
+| Field                  | Type          | Null | Key | Default | Extra          |
++------------------------+---------------+------+-----+---------+----------------+
+| shipment_id            | bigint        | NO   | PRI | NULL    | auto_increment |
+| tracking_number        | varchar(40)   | NO   | UNI | NULL    |                |
+| customer_id            | bigint        | NO   | MUL | NULL    |                |
+| driver_id              | bigint        | YES  | MUL | NULL    |                |
+| origin_hub_id          | bigint        | NO   | MUL | NULL    |                |
+| destination_address    | varchar(255)  | NO   |     | NULL    |                |
+| destination_city       | varchar(80)   | NO   | MUL | NULL    |                |
+| created_date           | date          | NO   | MUL | NULL    |                |
+| expected_delivery_date | date          | NO   | MUL | NULL    |                |
+| shipment_status        | varchar(30)   | NO   | MUL | NULL    |                |
+| weight                 | decimal(10,2) | NO   |     | NULL    |                |
++------------------------+---------------+------+-----+---------+----------------+
++-----------------+--------------+------+-----+---------+----------------+
+| Field           | Type         | Null | Key | Default | Extra          |
++-----------------+--------------+------+-----+---------+----------------+
+| event_id        | bigint       | NO   | PRI | NULL    | auto_increment |
+| shipment_id     | bigint       | NO   | MUL | NULL    |                |
+| event_date_time | datetime     | NO   |     | NULL    |                |
+| event_status    | varchar(30)  | NO   | MUL | NULL    |                |
+| hub_id          | bigint       | YES  | MUL | NULL    |                |
+| remarks         | varchar(500) | NO   |     | NULL    |                |
+| updated_by      | varchar(100) | NO   |     | NULL    |                |
++-----------------+--------------+------+-----+---------+----------------+

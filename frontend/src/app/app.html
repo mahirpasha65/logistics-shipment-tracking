@@ -1,0 +1,168 @@
+<div class="app-shell">
+  <app-red-sparkles></app-red-sparkles>
+  <app-floating-parcels></app-floating-parcels>
+
+  <button type="button" class="btn btn-sm btn-outline-primary mobile-nav-trigger"
+          aria-label="Open Navigation" (click)="toggleMobileSidebar()">
+    <i class="bi bi-list fs-5"></i>
+  </button>
+
+  <aside class="app-sidebar"
+         [class.expanded]="sidebarExpanded()"
+         [class.mobile-open]="mobileOpen()">
+    <div class="sidebar-top-control">
+      @if (sidebarExpanded()) {
+        <span class="small fw-semibold text-uppercase" style="color: #2F8F5B; letter-spacing: 0.08em;">
+          Menu
+        </span>
+      }
+      <button type="button" class="sidebar-toggle-btn d-none d-lg-inline-flex"
+              [title]="sidebarExpanded() ? 'Collapse sidebar' : 'Expand sidebar'"
+              (click)="toggleSidebarExpanded()">
+        <i class="bi" [class.bi-chevron-double-left]="sidebarExpanded()" [class.bi-chevron-double-right]="!sidebarExpanded()"></i>
+      </button>
+      <button type="button" class="btn btn-sm btn-outline-secondary d-lg-none" (click)="closeMobileSidebar()">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a routerLink="/dashboard" routerLinkActive="active" class="sidebar-link"
+         title="Dashboard" (click)="onNavItemClick()">
+        <i class="bi bi-speedometer2"></i>
+        <span class="sidebar-label">Dashboard</span>
+      </a>
+      <a routerLink="/customers" routerLinkActive="active" class="sidebar-link"
+         title="Customers" (click)="onNavItemClick()">
+        <i class="bi bi-people"></i>
+        <span class="sidebar-label">Customers</span>
+      </a>
+      <a routerLink="/drivers" routerLinkActive="active" class="sidebar-link"
+         title="Drivers" (click)="onNavItemClick()">
+        <i class="bi bi-person-badge"></i>
+        <span class="sidebar-label">Drivers</span>
+      </a>
+      <a routerLink="/hubs" routerLinkActive="active" class="sidebar-link"
+         title="Hubs" (click)="onNavItemClick()">
+        <i class="bi bi-buildings"></i>
+        <span class="sidebar-label">Hubs</span>
+      </a>
+      <a routerLink="/shipments" routerLinkActive="active" class="sidebar-link"
+         title="Shipments" (click)="onNavItemClick()">
+        <i class="bi bi-box-seam"></i>
+        <span class="sidebar-label">Shipments</span>
+      </a>
+      <a routerLink="/tracking" routerLinkActive="active" class="sidebar-link"
+         title="Tracking" (click)="onNavItemClick()">
+        <i class="bi bi-geo-alt"></i>
+        <span class="sidebar-label">Tracking</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer small">
+      @if (sidebarExpanded()) {
+        <span class="badge badge-emerald-pill px-2 py-1">
+          <i class="bi bi-database-check me-1"></i>MySQL Connected
+        </span>
+      } @else {
+        <span title="MySQL Connected" style="color: #6DB88E;">
+          <i class="bi bi-database-check fs-6"></i>
+        </span>
+      }
+    </div>
+  </aside>
+
+  <div class="app-main" [class.sidebar-expanded]="sidebarExpanded()">
+    <!-- 1. LOGI TRACK Brand Name + Decorative Tricolour Connecting Paths + 2. Full-Width Pixel Truck & Road -->
+    <header class="brand-stage">
+      <div class="brand-header-row">
+        <!-- Left Decorative Continuous Rounded Connecting Path (compact vertical spacing, flatter curves) -->
+        <svg class="brand-connector brand-connector-left" viewBox="0 0 126 26" fill="none" aria-hidden="true">
+          <defs>
+            <filter id="nodeGlowLeft" x="-50%" y="-50%" width="200%" height="200%">
+              <feGaussianBlur stdDeviation="1.8" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+          <!-- Deep Emerald lower flat-curved path -->
+          <path d="M10 20 H38 Q46 20 48 14 Q50 8 58 8 H84 Q92 8 94 14 Q96 20 104 20 H116"
+                stroke="#1E6B42" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.9" />
+          <!-- Warm Ivory middle flat-curved path -->
+          <path d="M22 13 H56 Q64 13 66 17 Q68 21 76 21 H98 Q105 21 107 17 Q109 13 116 13 H118"
+                stroke="#EAE6DC" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" opacity="0.82" />
+          <!-- Saffron Orange upper flat-curved path -->
+          <path d="M14 6 H30 Q37 6 39 10 Q41 14 48 14 H72 Q79 14 81 10 Q83 6 90 6 H114"
+                stroke="#E07D38" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.9" />
+
+          <!-- Circular glowing endpoints -->
+          <g class="node-float-a">
+            <circle cx="10" cy="20" r="3.4" fill="#2F8F5B" filter="url(#nodeGlowLeft)" />
+            <circle cx="10" cy="20" r="1.5" fill="#EAE6DC" />
+          </g>
+          <circle cx="14" cy="6" r="3.1" fill="#E07D38" filter="url(#nodeGlowLeft)" />
+          <g class="node-float-b">
+            <circle cx="22" cy="13" r="2.9" fill="#EAE6DC" filter="url(#nodeGlowLeft)" />
+          </g>
+          <circle cx="116" cy="20" r="3.1" fill="#2F8F5B" filter="url(#nodeGlowLeft)" />
+          <g class="node-float-a">
+            <circle cx="114" cy="6" r="3.3" fill="#E07D38" filter="url(#nodeGlowLeft)" />
+          </g>
+          <circle cx="118" cy="13" r="2.8" fill="#EAE6DC" filter="url(#nodeGlowLeft)" />
+        </svg>
+
+        <div class="brand-wordmark">LOGI TRACK</div>
+
+        <!-- Right Decorative Continuous Rounded Connecting Path (compact vertical spacing, mirrored) -->
+        <svg class="brand-connector brand-connector-right" viewBox="0 0 126 26" fill="none" aria-hidden="true">
+          <defs>
+            <filter id="nodeGlowRight" x="-50%" y="-50%" width="200%" height="200%">
+              <feGaussianBlur stdDeviation="1.8" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+          <!-- Deep Emerald lower flat-curved path -->
+          <path d="M116 20 H88 Q80 20 78 14 Q76 8 68 8 H42 Q34 8 32 14 Q30 20 22 20 H10"
+                stroke="#1E6B42" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.9" />
+          <!-- Warm Ivory middle flat-curved path -->
+          <path d="M104 13 H70 Q62 13 60 17 Q58 21 50 21 H28 Q21 21 19 17 Q17 13 10 13 H8"
+                stroke="#EAE6DC" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" opacity="0.82" />
+          <!-- Saffron Orange upper flat-curved path -->
+          <path d="M112 6 H96 Q89 6 87 10 Q85 14 78 14 H54 Q47 14 45 10 Q43 6 36 6 H12"
+                stroke="#E07D38" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.9" />
+
+          <!-- Circular glowing endpoints -->
+          <g class="node-float-b">
+            <circle cx="116" cy="20" r="3.4" fill="#2F8F5B" filter="url(#nodeGlowRight)" />
+            <circle cx="116" cy="20" r="1.5" fill="#EAE6DC" />
+          </g>
+          <circle cx="112" cy="6" r="3.1" fill="#E07D38" filter="url(#nodeGlowRight)" />
+          <g class="node-float-a">
+            <circle cx="104" cy="13" r="2.9" fill="#EAE6DC" filter="url(#nodeGlowRight)" />
+          </g>
+          <circle cx="10" cy="20" r="3.1" fill="#2F8F5B" filter="url(#nodeGlowRight)" />
+          <g class="node-float-b">
+            <circle cx="12" cy="6" r="3.3" fill="#E07D38" filter="url(#nodeGlowRight)" />
+          </g>
+          <circle cx="8" cy="13" r="2.8" fill="#EAE6DC" filter="url(#nodeGlowRight)" />
+        </svg>
+      </div>
+
+      <div class="brand-truck-slot">
+        <app-pixel-truck-scene></app-pixel-truck-scene>
+      </div>
+    </header>
+
+    <!-- 3. Dashboard / Application Content -->
+    <main class="app-content">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+</div>
+
+<app-toast-container></app-toast-container>

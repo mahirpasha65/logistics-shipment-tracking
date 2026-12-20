@@ -1,0 +1,20 @@
+# Environment secrets (never commit credentials)
+.env
+*.env.local
+application-local.properties
+
+# Maven / Java
+backend/target/
+*.class
+*.jar
+*.log
+
+# Angular / Node
+frontend/node_modules/
+frontend/.angular/
+frontend/dist/
+
+# IDE
+.vscode/
+.idea/
+*.iml

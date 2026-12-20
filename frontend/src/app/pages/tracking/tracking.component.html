@@ -1,0 +1,206 @@
+<div class="mb-4">
+  <h4 class="fw-bold mb-1">Shipment Tracking &amp; Timeline</h4>
+  <p class="text-muted mb-0 small">Look up any shipment by tracking number to inspect its chronological audit trail and append operational updates.</p>
+</div>
+
+<!-- Tracking Search Card -->
+<div class="card-clean p-4 mb-4">
+  <form class="row g-2 align-items-center" (ngSubmit)="lookupTracking()">
+    <div class="col-md-8 col-lg-6">
+      <div class="input-group input-group-lg">
+        <span class="input-group-text"><i class="bi bi-upc-scan" style="color: #C4A259;"></i></span>
+        <input type="text" class="form-control font-monospace" name="trackingInput" [(ngModel)]="trackingInput"
+               placeholder="Enter tracking number (e.g. TRK-2026-100002)">
+        <button type="submit" class="btn btn-primary px-4" [disabled]="loading()">
+          @if (loading()) {
+            <span class="spinner-border spinner-border-sm me-1"></span>
+          }
+          Track Shipment
+        </button>
+      </div>
+    </div>
+  </form>
+
+  @if (quickShipments().length > 0) {
+    <div class="mt-3 d-flex flex-wrap align-items-center gap-2">
+      <span class="small text-muted fw-medium">Quick lookup:</span>
+      @for (s of quickShipments(); track s.shipmentId) {
+        <button type="button" class="btn btn-sm btn-outline-secondary font-monospace"
+                [class.active]="timeline()?.shipment?.trackingNumber === s.trackingNumber"
+                (click)="selectQuickTracking(s.trackingNumber)">
+          {{ s.trackingNumber }}
+        </button>
+      }
+    </div>
+  }
+</div>
+
+@if (error()) {
+  <div class="alert alert-danger">
+    <i class="bi bi-exclamation-triangle me-2"></i>{{ error() }}
+  </div>
+}
+
+@if (timeline(); as data) {
+  <div class="row g-4">
+    <!-- Left: Shipment Summary & Chronological Timeline -->
+    <div class="col-lg-7">
+      <div class="card-clean overflow-hidden mb-4">
+        <div class="card-section-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <div>
+            <span class="small fw-semibold d-block" style="color: #C4A259;">Tracking Number</span>
+            <h5 class="fw-bold font-monospace mb-0" style="color: #EAE6DC !important;">{{ data.shipment.trackingNumber }}</h5>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <app-status-badge [status]="data.shipment.shipmentStatus"></app-status-badge>
+            @if (data.shipment.overdue) {
+              <span class="badge badge-alert-pill">OVERDUE</span>
+            }
+          </div>
+        </div>
+
+        <div class="p-4">
+          <div class="row g-3 small">
+            <div class="col-sm-6">
+              <div class="fw-semibold" style="color: #C4A259;">Customer</div>
+              <div class="fw-semibold" style="color: #EAE6DC;">{{ data.shipment.customerName }} ({{ data.shipment.customerCode }})</div>
+              <div class="text-muted">{{ data.shipment.customerPhone }}</div>
+            </div>
+            <div class="col-sm-6">
+              <div class="fw-semibold" style="color: #C4A259;">Assigned Driver</div>
+              <div class="fw-semibold" style="color: #EAE6DC;">{{ data.shipment.driverName || 'Unassigned' }}</div>
+              @if (data.shipment.driverPhone) {
+                <div class="text-muted">{{ data.shipment.driverCode }} &bull; {{ data.shipment.driverPhone }}</div>
+              }
+            </div>
+            <div class="col-sm-6">
+              <div class="fw-semibold" style="color: #C4A259;">Origin Hub</div>
+              <div class="fw-semibold" style="color: #EAE6DC;">{{ data.shipment.originHubName }}</div>
+              <div class="text-muted">{{ data.shipment.originHubCode }} &bull; {{ data.shipment.originHubCity }}</div>
+            </div>
+            <div class="col-sm-6">
+              <div class="fw-semibold" style="color: #C4A259;">Destination</div>
+              <div class="fw-semibold" style="color: #EAE6DC;">{{ data.shipment.destinationCity }}</div>
+              <div class="text-muted">{{ data.shipment.destinationAddress }}</div>
+            </div>
+            <div class="col-sm-4">
+              <div class="fw-semibold" style="color: #C4A259;">Created Date</div>
+              <div class="fw-semibold" style="color: #EAE6DC;">{{ data.shipment.createdDate }}</div>
+            </div>
+            <div class="col-sm-4">
+              <div class="fw-semibold" style="color: #C4A259;">Expected Delivery</div>
+              <div class="fw-semibold" [class.text-danger]="data.shipment.overdue" style="color: #EAE6DC;">{{ data.shipment.expectedDeliveryDate }}</div>
+            </div>
+            <div class="col-sm-4">
+              <div class="fw-semibold" style="color: #C4A259;">Weight</div>
+              <div class="fw-semibold" style="color: #EAE6DC;">{{ data.shipment.weight }} kg</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-clean overflow-hidden">
+        <div class="card-section-header d-flex justify-content-between align-items-center">
+          <h6 class="fw-bold mb-0"><i class="bi bi-clock-history me-2"></i>Chronological Tracking History</h6>
+          <span class="badge rounded-pill badge-gold-highlight">{{ data.events.length }} event(s)</span>
+        </div>
+
+        <div class="p-4">
+          @if (data.events.length === 0) {
+            <div class="text-muted small">No tracking events recorded for this shipment yet.</div>
+          } @else {
+            <div class="timeline-wrapper">
+              @for (ev of data.events; track ev.eventId) {
+                <div class="timeline-item">
+                  <div class="timeline-dot"></div>
+                  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+                    <app-status-badge [status]="ev.eventStatus"></app-status-badge>
+                    <span class="text-muted small font-monospace">{{ ev.eventDateTime | date:'medium' }}</span>
+                  </div>
+                  <p class="mb-1 fw-medium small">{{ ev.remarks }}</p>
+                  <div class="text-muted small">
+                    @if (ev.hubName) {
+                      <span class="me-3"><i class="bi bi-building me-1"></i>{{ ev.hubName }} ({{ ev.hubCity }})</span>
+                    }
+                    <span><i class="bi bi-person-check me-1"></i>Updated by: {{ ev.updatedBy }}</span>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Append Tracking Event Form -->
+    <div class="col-lg-5">
+      <div class="card-clean overflow-hidden">
+        <div class="card-section-header">
+          <h6 class="fw-bold mb-0"><i class="bi bi-plus-circle me-2"></i>Append Tracking Event</h6>
+        </div>
+        <div class="p-4">
+          <p class="text-muted small mb-3">
+            Tracking history is append-only. Recording a new event automatically synchronizes shipment status.
+          </p>
+
+          @if (data.allowedNextStatuses.length === 0) {
+            <div class="alert alert-info mb-0 small">
+              <i class="bi bi-lock me-1"></i>
+              This shipment is in terminal status <strong>{{ data.shipment.shipmentStatus }}</strong>. No further status transitions are permitted.
+            </div>
+          } @else {
+            <form [formGroup]="eventForm" (ngSubmit)="appendTrackingEvent()">
+              <div class="mb-3">
+                <label class="form-label fw-medium">Next Status *</label>
+                <select class="form-select" formControlName="eventStatus" [class.is-invalid]="hasError('eventStatus')">
+                  @for (st of data.allowedNextStatuses; track st) {
+                    <option [value]="st">{{ st.replaceAll('_', ' ') }}</option>
+                  }
+                </select>
+                @if (hasError('eventStatus')) {
+                  <div class="invalid-feedback">Please select a valid next status.</div>
+                }
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label fw-medium">Hub Location (Optional)</label>
+                <select class="form-select" formControlName="hubId">
+                  <option [ngValue]="null">-- Transit / In Field --</option>
+                  @for (h of hubs(); track h.hubId) {
+                    <option [ngValue]="h.hubId">{{ h.hubCode }} — {{ h.hubName }} ({{ h.city }})</option>
+                  }
+                </select>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label fw-medium">Remarks / Audit Note *</label>
+                <textarea class="form-control" rows="3" formControlName="remarks"
+                          [class.is-invalid]="hasError('remarks')"
+                          placeholder="Describe scan checkpoint, handoff, delay reason, or delivery confirmation..."></textarea>
+                @if (hasError('remarks')) {
+                  <div class="invalid-feedback">Remarks are required (max 500 characters).</div>
+                }
+              </div>
+
+              <div class="mb-4">
+                <label class="form-label fw-medium">Updated By *</label>
+                <input type="text" class="form-control" formControlName="updatedBy"
+                       [class.is-invalid]="hasError('updatedBy')">
+                @if (hasError('updatedBy')) {
+                  <div class="invalid-feedback">Operator or driver name is required.</div>
+                }
+              </div>
+
+              <button type="submit" class="btn btn-primary w-100" [disabled]="appending()">
+                @if (appending()) {
+                  <span class="spinner-border spinner-border-sm me-1"></span>
+                }
+                <i class="bi bi-plus-circle me-1"></i>Record Tracking Event
+              </button>
+            </form>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+}

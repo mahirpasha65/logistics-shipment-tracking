@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="820" viewBox="0 0 1280 820">
+  <defs>
+    <style>
+      .bg { fill: #f8fafc; }
+      .title { font: 700 22px 'Segoe UI', Arial, sans-serif; fill: #0f172a; }
+      .subtitle { font: 400 13px 'Segoe UI', Arial, sans-serif; fill: #475569; }
+      .tbl-box { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; rx: 8; }
+      .tbl-hdr { fill: #1e293b; }
+      .tbl-hdr-text { font: 700 14px 'Segoe UI', Arial, sans-serif; fill: #ffffff; }
+      .col-pk { font: 700 12px 'Consolas', monospace; fill: #b45309; }
+      .col-fk { font: 600 12px 'Consolas', monospace; fill: #1d4ed8; }
+      .col-uk { font: 600 12px 'Consolas', monospace; fill: #047857; }
+      .col-std { font: 400 12px 'Consolas', monospace; fill: #334155; }
+      .rel-line { stroke: #475569; stroke-width: 2; fill: none; }
+      .rel-label { font: 600 11px 'Segoe UI', Arial, sans-serif; fill: #1e293b; background: #f8fafc; }
+      .badge-pk { fill: #fef3c7; stroke: #f59e0b; stroke-width: 1; }
+      .badge-fk { fill: #dbeafe; stroke: #3b82f6; stroke-width: 1; }
+      .badge-uk { fill: #d1fae5; stroke: #10b981; stroke-width: 1; }
+    </style>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#475569" />
+    </marker>
+  </defs>
+
+  <rect width="1280" height="820" class="bg"/>
+  <text x="40" y="42" class="title">Logistics Shipment and Delivery Tracking System — ER Diagram (logistics_db)</text>
+  <text x="40" y="64" class="subtitle">MySQL 8.0 InnoDB | Normalized 3NF Schema | ON DELETE RESTRICT / ON UPDATE CASCADE</text>
+
+  <!-- CUSTOMERS (Top Left) -->
+  <g transform="translate(40,100)">
+    <rect width="330" height="210" class="tbl-box"/>
+    <path d="M0,8 a8,8 0 0,1 8,-8 h314 a8,8 0 0,1 8,8 v32 h-330 z" class="tbl-hdr"/>
+    <text x="16" y="25" class="tbl-hdr-text">CUSTOMERS</text>
+    <text x="16" y="64" class="col-pk">[PK] customer_id          BIGINT AUTO_INC</text>
+    <text x="16" y="90" class="col-uk">[UK] customer_code        VARCHAR(30) NN</text>
+    <text x="16" y="116" class="col-std">     name                 VARCHAR(120) NN</text>
+    <text x="16" y="142" class="col-std">     phone                VARCHAR(25) NN</text>
+    <text x="16" y="168" class="col-std">     email                VARCHAR(120) NN</text>
+    <text x="16" y="194" class="col-std">     customer_type        VARCHAR(30) NN</text>
+  </g>
+
+  <!-- DRIVERS (Middle Left) -->
+  <g transform="translate(40,340)">
+    <rect width="330" height="210" class="tbl-box"/>
+    <path d="M0,8 a8,8 0 0,1 8,-8 h314 a8,8 0 0,1 8,8 v32 h-330 z" class="tbl-hdr"/>
+    <text x="16" y="25" class="tbl-hdr-text">DRIVERS</text>
+    <text x="16" y="64" class="col-pk">[PK] driver_id            BIGINT AUTO_INC</text>
+    <text x="16" y="90" class="col-uk">[UK] driver_code          VARCHAR(30) NN</text>
+    <text x="16" y="116" class="col-std">     full_name            VARCHAR(120) NN</text>
+    <text x="16" y="142" class="col-std">     phone                VARCHAR(25) NN</text>
+    <text x="16" y="168" class="col-uk">[UK] licence_number       VARCHAR(50) NN</text>
+    <text x="16" y="194" class="col-std">     availability_status  VARCHAR(30) NN</text>
+  </g>
+
+  <!-- HUBS (Bottom Left) -->
+  <g transform="translate(40,580)">
+    <rect width="330" height="210" class="tbl-box"/>
+    <path d="M0,8 a8,8 0 0,1 8,-8 h314 a8,8 0 0,1 8,8 v32 h-330 z" class="tbl-hdr"/>
+    <text x="16" y="25" class="tbl-hdr-text">HUBS</text>
+    <text x="16" y="64" class="col-pk">[PK] hub_id               BIGINT AUTO_INC</text>
+    <text x="16" y="90" class="col-uk">[UK] hub_code             VARCHAR(30) NN</text>
+    <text x="16" y="116" class="col-std">     hub_name             VARCHAR(120) NN</text>
+    <text x="16" y="142" class="col-std">     city                 VARCHAR(80) NN</text>
+    <text x="16" y="168" class="col-std">     address              VARCHAR(255) NN</text>
+    <text x="16" y="194" class="col-std">     contact_number       VARCHAR(25) NN</text>
+  </g>
+
+  <!-- SHIPMENTS (Center) -->
+  <g transform="translate(470,180)">
+    <rect width="360" height="350" class="tbl-box"/>
+    <path d="M0,8 a8,8 0 0,1 8,-8 h344 a8,8 0 0,1 8,8 v32 h-360 z" class="tbl-hdr"/>
+    <text x="16" y="25" class="tbl-hdr-text">SHIPMENTS</text>
+    <text x="16" y="64" class="col-pk">[PK] shipment_id            BIGINT AUTO_INC</text>
+    <text x="16" y="90" class="col-uk">[UK] tracking_number        VARCHAR(40) NN</text>
+    <text x="16" y="116" class="col-fk">[FK] customer_id            BIGINT NN</text>
+    <text x="16" y="142" class="col-fk">[FK] driver_id              BIGINT NULL</text>
+    <text x="16" y="168" class="col-fk">[FK] origin_hub_id          BIGINT NN</text>
+    <text x="16" y="194" class="col-std">     destination_address    VARCHAR(255) NN</text>
+    <text x="16" y="220" class="col-std">     destination_city       VARCHAR(80) NN</text>
+    <text x="16" y="246" class="col-std">     created_date           DATE NN</text>
+    <text x="16" y="272" class="col-std">     expected_delivery_date DATE NN</text>
+    <text x="16" y="298" class="col-std">     shipment_status        VARCHAR(30) NN</text>
+    <text x="16" y="324" class="col-std">     weight                 DECIMAL(10,2) NN</text>
+  </g>
+
+  <!-- TRACKING_EVENTS (Right) -->
+  <g transform="translate(910,240)">
+    <rect width="340" height="240" class="tbl-box"/>
+    <path d="M0,8 a8,8 0 0,1 8,-8 h324 a8,8 0 0,1 8,8 v32 h-340 z" class="tbl-hdr"/>
+    <text x="16" y="25" class="tbl-hdr-text">TRACKING_EVENTS</text>
+    <text x="16" y="64" class="col-pk">[PK] event_id          BIGINT AUTO_INC</text>
+    <text x="16" y="90" class="col-fk">[FK] shipment_id       BIGINT NN</text>
+    <text x="16" y="116" class="col-std">     event_date_time   DATETIME NN</text>
+    <text x="16" y="142" class="col-std">     event_status      VARCHAR(30) NN</text>
+    <text x="16" y="168" class="col-fk">[FK] hub_id            BIGINT NULL</text>
+    <text x="16" y="194" class="col-std">     remarks           VARCHAR(500) NN</text>
+    <text x="16" y="220" class="col-std">     updated_by        VARCHAR(100) NN</text>
+  </g>
+
+  <!-- Relationships -->
+  <!-- CUSTOMERS -> SHIPMENTS -->
+  <path d="M370,160 L420,160 L420,290 L465,290" class="rel-line" marker-end="url(#arrow)"/>
+  <text x="378" y="152" class="rel-label">1 : N places</text>
+
+  <!-- DRIVERS -> SHIPMENTS -->
+  <path d="M370,400 L430,400 L430,318 L465,318" class="rel-line" marker-end="url(#arrow)"/>
+  <text x="376" y="392" class="rel-label">1 : N (nullable)</text>
+
+  <!-- HUBS -> SHIPMENTS -->
+  <path d="M370,635 L445,635 L445,344 L465,344" class="rel-line" marker-end="url(#arrow)"/>
+  <text x="378" y="627" class="rel-label">1 : N origin</text>
+
+  <!-- SHIPMENTS -> TRACKING_EVENTS -->
+  <path d="M830,240 L870,240 L870,326 L905,326" class="rel-line" marker-end="url(#arrow)"/>
+  <text x="836" y="232" class="rel-label">1 : N logs</text>
+
+  <!-- HUBS -> TRACKING_EVENTS -->
+  <path d="M370,700 L1080,700 L1080,485" class="rel-line" marker-end="url(#arrow)"/>
+  <text x="660" y="692" class="rel-label">1 : N event hub (nullable)</text>
+
+  <!-- Legend -->
+  <g transform="translate(910,580)">
+    <rect width="340" height="100" class="tbl-box"/>
+    <text x="16" y="26" class="rel-label">Legend &amp; Referential Integrity</text>
+    <text x="16" y="48" class="col-pk">[PK] Primary Key (AUTO_INCREMENT)</text>
+    <text x="16" y="68" class="col-uk">[UK] Unique Constraint</text>
+    <text x="16" y="88" class="col-fk">[FK] Foreign Key (ON DELETE RESTRICT)</text>
+  </g>
+</svg>

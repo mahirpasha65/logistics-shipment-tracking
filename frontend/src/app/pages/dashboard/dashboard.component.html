@@ -1,0 +1,287 @@
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <h2 class="fw-bold mb-0" style="font-size: 1.35rem;">Dashboard</h2>
+  <button type="button" class="btn btn-outline-primary btn-sm" (click)="loadDashboard()" [disabled]="loading()">
+    <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+  </button>
+</div>
+
+@if (error()) {
+  <div class="alert alert-danger d-flex align-items-center justify-content-between">
+    <span><i class="bi bi-exclamation-octagon me-2"></i>{{ error() }}</span>
+    <button type="button" class="btn btn-sm btn-outline-danger" (click)="loadDashboard()">Retry</button>
+  </div>
+}
+
+@if (loading()) {
+  <div class="card-clean p-5 text-center">
+    <div class="spinner-border text-primary mb-2" role="status"></div>
+    <div class="text-muted small">Loading live logistics dashboard...</div>
+  </div>
+} @else if (summary(); as data) {
+  <!-- Statistics Cards -->
+  <div class="row g-3 mb-3">
+    <div class="col-6 col-md-4 col-xl-2">
+      <div class="kpi-card">
+        <div class="d-flex align-items-center gap-2 mb-2">
+          <span class="kpi-icon-sm"><i class="bi bi-box-seam"></i></span>
+          <span class="small kpi-label">Total Shipments</span>
+        </div>
+        <div class="d-flex align-items-baseline gap-2 mb-1">
+          <span class="kpi-value">{{ data.totalShipments }}</span>
+          <span class="kpi-chip">Live</span>
+        </div>
+        <div class="small text-muted" style="font-size: 0.74rem;">All active &amp; archived</div>
+      </div>
+    </div>
+
+    <div class="col-6 col-md-4 col-xl-2">
+      <div class="kpi-card">
+        <div class="d-flex align-items-center gap-2 mb-2">
+          <span class="kpi-icon-sm"><i class="bi bi-hourglass-split"></i></span>
+          <span class="small kpi-label">Pending</span>
+        </div>
+        <div class="d-flex align-items-baseline gap-2 mb-1">
+          <span class="kpi-value">{{ data.pendingShipments }}</span>
+          <span class="kpi-chip">Queue</span>
+        </div>
+        <div class="small text-muted" style="font-size: 0.74rem;">Registered &amp; picked up</div>
+      </div>
+    </div>
+
+    <div class="col-6 col-md-4 col-xl-2">
+      <div class="kpi-card">
+        <div class="d-flex align-items-center gap-2 mb-2">
+          <span class="kpi-icon-sm positive-icon"><i class="bi bi-truck"></i></span>
+          <span class="small kpi-label">In Transit</span>
+        </div>
+        <div class="d-flex align-items-baseline gap-2 mb-1">
+          <span class="kpi-value">{{ data.inTransitShipments }}</span>
+          <span class="kpi-chip kpi-chip-positive">Active</span>
+        </div>
+        <div class="small text-muted" style="font-size: 0.74rem;">En route &amp; out for delivery</div>
+      </div>
+    </div>
+
+    <div class="col-6 col-md-4 col-xl-2">
+      <div class="kpi-card">
+        <div class="d-flex align-items-center gap-2 mb-2">
+          <span class="kpi-icon-sm positive-icon"><i class="bi bi-check-circle"></i></span>
+          <span class="small kpi-label">Delivered</span>
+        </div>
+        <div class="d-flex align-items-baseline gap-2 mb-1">
+          <span class="kpi-value">{{ data.deliveredShipments }}</span>
+          <span class="kpi-chip kpi-chip-positive">Done</span>
+        </div>
+        <div class="small text-muted" style="font-size: 0.74rem;">Completed deliveries</div>
+      </div>
+    </div>
+
+    <div class="col-6 col-md-4 col-xl-2">
+      <div class="kpi-card kpi-card-alert">
+        <div class="d-flex align-items-center gap-2 mb-2">
+          <span class="kpi-icon-sm alert-icon"><i class="bi bi-exclamation-circle"></i></span>
+          <span class="small kpi-label">Delayed</span>
+        </div>
+        <div class="d-flex align-items-baseline gap-2 mb-1">
+          <span class="kpi-value kpi-value-alert">{{ data.delayedShipments }}</span>
+          <span class="kpi-chip kpi-chip-alert">Alert</span>
+        </div>
+        <div class="small text-muted" style="font-size: 0.74rem;">Exception status</div>
+      </div>
+    </div>
+
+    <div class="col-6 col-md-4 col-xl-2">
+      <div class="kpi-card kpi-card-alert">
+        <div class="d-flex align-items-center gap-2 mb-2">
+          <span class="kpi-icon-sm alert-icon"><i class="bi bi-calendar-x"></i></span>
+          <span class="small kpi-label">Overdue</span>
+        </div>
+        <div class="d-flex align-items-baseline gap-2 mb-1">
+          <span class="kpi-value kpi-value-alert">{{ data.overdueCount }}</span>
+          <span class="kpi-chip kpi-chip-alert">Past ETA</span>
+        </div>
+        <div class="small text-muted" style="font-size: 0.74rem;">Past ETA (non-delivered)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Middle Analytical Panels -->
+  <div class="row g-3 mb-3">
+    <!-- Shipment Status Distribution Chart -->
+    <div class="col-lg-4">
+      <div class="card-clean h-100 d-flex flex-column">
+        <div class="card-section-header d-flex justify-content-between align-items-center">
+          <h6 class="fw-semibold mb-0">Shipment Status Distribution</h6>
+          <span class="badge badge-gold-highlight">{{ data.totalShipments }} total</span>
+        </div>
+        <div class="p-3 flex-grow-1">
+          @if (data.totalShipments > 0) {
+            <div class="d-flex align-items-center gap-3 pb-3 mb-3 border-bottom">
+              <svg width="124" height="124" viewBox="0 0 124 124" class="flex-shrink-0"
+                   aria-label="Shipment Status Distribution Chart">
+                <circle cx="62" cy="62" r="50" fill="none" stroke="#0B0D0C" stroke-width="14"></circle>
+                @for (seg of donutSegments(); track seg.status) {
+                  <circle cx="62" cy="62" r="50" fill="none"
+                          [attr.stroke]="seg.color"
+                          stroke-width="14"
+                          [attr.stroke-dasharray]="seg.dashArray"
+                          [attr.stroke-dashoffset]="seg.dashOffset"
+                          transform="rotate(-90 62 62)">
+                  </circle>
+                }
+                <text x="62" y="59" text-anchor="middle" font-size="18" font-weight="700" fill="#EAE6DC">
+                  {{ data.totalShipments }}
+                </text>
+                <text x="62" y="75" text-anchor="middle" font-size="10" fill="#B4AFA3">
+                  Total
+                </text>
+              </svg>
+              <div class="small text-muted">
+                Live distribution across all shipment statuses from MySQL.
+              </div>
+            </div>
+          }
+
+          @for (item of data.statusDistribution; track item.status) {
+            <div class="mb-2 pb-1">
+              <div class="d-flex justify-content-between align-items-center mb-1" style="font-size: 0.78rem;">
+                <span class="fw-medium" style="color: #EAE6DC;">{{ item.status.replaceAll('_', ' ') }}</span>
+                <span class="text-muted">{{ item.count }} &bull; {{ barPercent(item.count) }}%</span>
+              </div>
+              <div class="progress-emerald">
+                <div class="progress-emerald-fill"
+                     [style.width.%]="barPercent(item.count)"
+                     [style.background-color]="statusColorHex(item.status)"
+                     role="progressbar" [attr.aria-valuenow]="item.count" aria-valuemin="0"
+                     [attr.aria-valuemax]="data.totalShipments">
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Deliveries -->
+    <div class="col-lg-4">
+      <div class="card-clean h-100 d-flex flex-column">
+        <div class="card-section-header d-flex justify-content-between align-items-center">
+          <h6 class="fw-semibold mb-0">Deliveries</h6>
+          <a routerLink="/shipments" class="small text-decoration-none" style="color: #C4A259;">
+            View all shipments &rarr;
+          </a>
+        </div>
+        <div class="p-3 flex-grow-1">
+          @if (data.upcomingDeliveries.length === 0) {
+            <div class="text-muted small py-5 text-center">No upcoming pending deliveries found.</div>
+          } @else {
+            @for (s of data.upcomingDeliveries; track s.shipmentId) {
+              <div class="activity-row">
+                <div class="min-w-0">
+                  <div class="d-flex align-items-center gap-2">
+                    <a [routerLink]="['/tracking']" [queryParams]="{ tn: s.trackingNumber }"
+                       class="fw-semibold font-monospace tracking-link small">
+                      {{ s.trackingNumber }}
+                    </a>
+                    <span class="text-muted small text-truncate">{{ s.destinationCity }}</span>
+                  </div>
+                  <div class="text-muted" style="font-size: 0.76rem;">
+                    {{ s.customerName }} &bull; ETA {{ s.expectedDeliveryDate }}
+                  </div>
+                </div>
+                <app-status-badge [status]="s.shipmentStatus"></app-status-badge>
+              </div>
+            }
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Overdue Shipments -->
+    <div class="col-lg-4">
+      <div class="card-clean h-100 d-flex flex-column" style="border-color: #4B2927;">
+        <div class="card-section-header d-flex justify-content-between align-items-center">
+          <h6 class="fw-semibold mb-0">
+            <i class="bi bi-exclamation-triangle me-2" style="color: #DC8E88;"></i>Overdue Shipments
+          </h6>
+          <span class="badge badge-alert-pill">{{ data.overdueShipments.length }}</span>
+        </div>
+        <div class="p-3 flex-grow-1">
+          @if (data.overdueShipments.length === 0) {
+            <div class="text-success small py-5 text-center">
+              <i class="bi bi-check-circle me-1"></i>All active shipments are on schedule.
+            </div>
+          } @else {
+            @for (s of data.overdueShipments; track s.shipmentId) {
+              <div class="activity-row">
+                <div class="d-flex align-items-center gap-2 min-w-0">
+                  <span class="activity-icon"
+                        style="background-color: #1C1313; color: #DC8E88; border: 1px solid #4B2927;">
+                    <i class="bi bi-clock-history"></i>
+                  </span>
+                  <div class="min-w-0">
+                    <a [routerLink]="['/tracking']" [queryParams]="{ tn: s.trackingNumber }"
+                       class="fw-semibold font-monospace tracking-link small d-block">
+                      {{ s.trackingNumber }}
+                    </a>
+                    <div class="text-muted" style="font-size: 0.76rem;">
+                      {{ s.destinationCity }} &bull; ETA {{ s.expectedDeliveryDate }}
+                    </div>
+                  </div>
+                </div>
+                <app-status-badge [status]="s.shipmentStatus"></app-status-badge>
+              </div>
+            }
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Shipments Table -->
+  <div class="card-clean overflow-hidden">
+    <div class="card-section-header d-flex justify-content-between align-items-center">
+      <h6 class="fw-semibold mb-0">Recent Shipments</h6>
+      <span class="badge badge-gold-highlight">Latest {{ data.recentShipments.length }}</span>
+    </div>
+    @if (data.recentShipments.length === 0) {
+      <div class="text-muted small py-5 text-center">No shipments recorded yet.</div>
+    } @else {
+      <div class="table-responsive">
+        <table class="table table-hover table-clean mb-0">
+          <thead>
+            <tr>
+              <th>Tracking #</th>
+              <th>Customer</th>
+              <th>Origin Hub</th>
+              <th>Destination</th>
+              <th>Driver</th>
+              <th>Created</th>
+              <th>Expected Delivery</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (s of data.recentShipments; track s.shipmentId) {
+              <tr>
+                <td class="text-nowrap">
+                  <a [routerLink]="['/tracking']" [queryParams]="{ tn: s.trackingNumber }"
+                     class="fw-semibold font-monospace tracking-link">
+                    {{ s.trackingNumber }}
+                  </a>
+                </td>
+                <td class="fw-medium">{{ s.customerName }}</td>
+                <td><span class="badge badge-hub">{{ s.originHubCode }}</span></td>
+                <td>{{ s.destinationCity }}</td>
+                <td>{{ s.driverName || 'Unassigned' }}</td>
+                <td class="text-nowrap">{{ s.createdDate }}</td>
+                <td class="text-nowrap" [class.text-danger]="s.overdue">{{ s.expectedDeliveryDate }}</td>
+                <td><app-status-badge [status]="s.shipmentStatus"></app-status-badge></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+}

@@ -1,0 +1,340 @@
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+  <div>
+    <h4 class="fw-bold mb-1">Shipment Management</h4>
+    <p class="text-muted mb-0 small">Create shipments, assign drivers, generate unique tracking numbers, and manage dispatches.</p>
+  </div>
+  <button type="button" class="btn btn-primary" (click)="openCreateModal()">
+    <i class="bi bi-plus-lg me-1"></i>Create Shipment
+  </button>
+</div>
+
+<!-- Search & Filters -->
+<div class="card-clean p-3 mb-3">
+  <form class="row g-2 align-items-center" (ngSubmit)="loadShipments()">
+    <div class="col-md-4">
+      <div class="input-group">
+        <span class="input-group-text"><i class="bi bi-search text-muted"></i></span>
+        <input type="text" class="form-control" name="searchTerm" [(ngModel)]="searchTerm"
+               placeholder="Tracking #, customer, or city...">
+      </div>
+    </div>
+    <div class="col-md-2">
+      <select class="form-select" name="statusFilter" [(ngModel)]="statusFilter" (change)="loadShipments()">
+        <option value="">All Statuses</option>
+        @for (st of allStatuses; track st) {
+          <option [value]="st">{{ st.replaceAll('_', ' ') }}</option>
+        }
+      </select>
+    </div>
+    <div class="col-md-2">
+      <select class="form-select" name="hubFilter" [(ngModel)]="hubFilter" (change)="loadShipments()">
+        <option value="">All Hubs</option>
+        @for (h of hubs(); track h.hubId) {
+          <option [value]="h.hubId">{{ h.hubCode }} ({{ h.city }})</option>
+        }
+      </select>
+    </div>
+    <div class="col-md-2">
+      <select class="form-select" name="driverFilter" [(ngModel)]="driverFilter" (change)="loadShipments()">
+        <option value="">All Drivers</option>
+        @for (d of drivers(); track d.driverId) {
+          <option [value]="d.driverId">{{ d.fullName }}</option>
+        }
+      </select>
+    </div>
+    <div class="col-auto d-flex gap-2">
+      <button type="submit" class="btn btn-outline-primary">Filter</button>
+      @if (searchTerm || statusFilter || hubFilter || driverFilter) {
+        <button type="button" class="btn btn-outline-secondary" (click)="resetFilters()">Reset</button>
+      }
+    </div>
+  </form>
+</div>
+
+@if (error()) {
+  <div class="alert alert-danger">{{ error() }}</div>
+}
+
+<div class="card-clean overflow-hidden">
+  @if (loading()) {
+    <div class="p-5 text-center"><div class="spinner-border text-primary"></div></div>
+  } @else if (sortedShipments().length === 0) {
+    <div class="p-5 text-center text-muted">No shipments match the current filters.</div>
+  } @else {
+    <div class="table-responsive">
+      <table class="table table-hover table-clean mb-0">
+        <thead>
+          <tr>
+            <th class="sortable" (click)="toggleSort('trackingNumber')">
+              Tracking # <i class="bi bi-arrow-down-up ms-1 small opacity-75"></i>
+            </th>
+            <th class="sortable" (click)="toggleSort('customerName')">
+              Customer <i class="bi bi-arrow-down-up ms-1 small opacity-75"></i>
+            </th>
+            <th>Origin Hub</th>
+            <th>Destination</th>
+            <th>Driver</th>
+            <th class="sortable" (click)="toggleSort('expectedDeliveryDate')">
+              Expected Delivery <i class="bi bi-arrow-down-up ms-1 small opacity-75"></i>
+            </th>
+            <th class="sortable" (click)="toggleSort('weight')">
+              Weight <i class="bi bi-arrow-down-up ms-1 small opacity-75"></i>
+            </th>
+            <th class="sortable" (click)="toggleSort('shipmentStatus')">
+              Status <i class="bi bi-arrow-down-up ms-1 small opacity-75"></i>
+            </th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (s of sortedShipments(); track s.shipmentId) {
+            <tr>
+              <td class="text-nowrap">
+                <a [routerLink]="['/tracking']" [queryParams]="{ tn: s.trackingNumber }"
+                   class="font-monospace fw-semibold tracking-link">
+                  {{ s.trackingNumber }}
+                </a>
+                @if (s.overdue) {
+                  <span class="badge badge-alert-pill ms-1">OVERDUE</span>
+                }
+              </td>
+              <td class="fw-medium">{{ s.customerName }}</td>
+              <td><span class="badge badge-hub">{{ s.originHubCode }}</span></td>
+              <td>{{ s.destinationCity }}</td>
+              <td>{{ s.driverName || 'Unassigned' }}</td>
+              <td class="text-nowrap" [class.text-danger]="s.overdue" [class.fw-semibold]="s.overdue">{{ s.expectedDeliveryDate }}</td>
+              <td class="text-nowrap">{{ s.weight }} kg</td>
+              <td><app-status-badge [status]="s.shipmentStatus"></app-status-badge></td>
+              <td class="text-end text-nowrap">
+                <button type="button" class="btn btn-sm btn-outline-secondary me-1" title="Details"
+                        (click)="openDetails(s)">
+                  <i class="bi bi-eye"></i>
+                </button>
+                <a [routerLink]="['/tracking']" [queryParams]="{ tn: s.trackingNumber }"
+                   class="btn btn-sm btn-outline-info me-1" title="Track Timeline">
+                  <i class="bi bi-geo-alt"></i>
+                </a>
+                <button type="button" class="btn btn-sm btn-outline-primary me-1" title="Edit / Assign Driver"
+                        (click)="openEditModal(s)">
+                  <i class="bi bi-pencil"></i>
+                </button>
+                @if (canCancel(s)) {
+                  <button type="button" class="btn btn-sm btn-outline-warning me-1" title="Cancel Shipment"
+                          (click)="requestCancel(s)">
+                    <i class="bi bi-x-circle"></i>
+                  </button>
+                }
+                <button type="button" class="btn btn-sm btn-outline-danger" title="Delete Shipment"
+                        (click)="requestDelete(s)">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>
+
+<!-- Shipment Detail Modal -->
+@if (detailShipment(); as s) {
+  <div class="modal-backdrop-custom">
+    <div class="modal-dialog-custom">
+      <div class="p-4 border-bottom d-flex justify-content-between align-items-center">
+        <div>
+          <span class="text-muted small">Shipment Details</span>
+          <h5 class="fw-bold font-monospace mb-0">{{ s.trackingNumber }}</h5>
+        </div>
+        <button type="button" class="btn-close" (click)="detailShipment.set(null)"></button>
+      </div>
+      <div class="p-4">
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <app-status-badge [status]="s.shipmentStatus"></app-status-badge>
+          @if (s.overdue) {
+            <span class="badge badge-alert-pill">OVERDUE</span>
+          }
+        </div>
+        <div class="row g-3 small">
+          <div class="col-md-6">
+            <div class="p-3 panel-surface h-100">
+              <div class="fw-semibold mb-1" style="color: #C4A259;">Customer</div>
+              <div class="fw-bold" style="color: #EAE6DC;">{{ s.customerName }}</div>
+              <div class="text-muted">{{ s.customerCode }} &bull; {{ s.customerPhone }}</div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="p-3 panel-surface h-100">
+              <div class="fw-semibold mb-1" style="color: #C4A259;">Origin Hub</div>
+              <div class="fw-bold" style="color: #EAE6DC;">{{ s.originHubName }}</div>
+              <div class="text-muted">{{ s.originHubCode }} &bull; {{ s.originHubCity }}</div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="p-3 panel-surface h-100">
+              <div class="fw-semibold mb-1" style="color: #C4A259;">Destination</div>
+              <div class="fw-bold" style="color: #EAE6DC;">{{ s.destinationCity }}</div>
+              <div class="text-muted">{{ s.destinationAddress }}</div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="p-3 panel-surface h-100">
+              <div class="fw-semibold mb-1" style="color: #C4A259;">Assigned Driver</div>
+              <div class="fw-bold" style="color: #EAE6DC;">{{ s.driverName || 'Unassigned' }}</div>
+              @if (s.driverCode) {
+                <div class="text-muted">{{ s.driverCode }} &bull; {{ s.driverPhone }}</div>
+              }
+            </div>
+          </div>
+          <div class="col-md-4">
+            <span class="d-block fw-semibold" style="color: #C4A259;">Created Date</span>
+            <span class="fw-semibold" style="color: #EAE6DC;">{{ s.createdDate }}</span>
+          </div>
+          <div class="col-md-4">
+            <span class="d-block fw-semibold" style="color: #C4A259;">Expected Delivery</span>
+            <span class="fw-semibold" style="color: #EAE6DC;">{{ s.expectedDeliveryDate }}</span>
+          </div>
+          <div class="col-md-4">
+            <span class="d-block fw-semibold" style="color: #C4A259;">Weight</span>
+            <span class="fw-semibold" style="color: #EAE6DC;">{{ s.weight }} kg</span>
+          </div>
+        </div>
+        <div class="d-flex justify-content-end gap-2 mt-4">
+          <button type="button" class="btn btn-outline-secondary" (click)="detailShipment.set(null)">Close</button>
+          <a [routerLink]="['/tracking']" [queryParams]="{ tn: s.trackingNumber }"
+             (click)="detailShipment.set(null)" class="btn btn-primary">
+            <i class="bi bi-geo-alt me-1"></i>View Tracking Timeline
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Create / Edit Shipment Modal -->
+@if (modalOpen) {
+  <div class="modal-backdrop-custom">
+    <div class="modal-dialog-custom">
+      <div class="p-4 border-bottom d-flex justify-content-between align-items-center">
+        <h5 class="fw-bold mb-0">{{ editingShipment ? 'Edit Shipment' : 'Create New Shipment' }}</h5>
+        <button type="button" class="btn-close" (click)="closeModal()"></button>
+      </div>
+      <form [formGroup]="form" (ngSubmit)="saveShipment()" class="p-4">
+        <div class="row g-3">
+          <div class="col-md-8">
+            <label class="form-label fw-medium">Tracking Number</label>
+            <div class="input-group">
+              <input type="text" class="form-control font-monospace" formControlName="trackingNumber"
+                     placeholder="Auto-generated if left blank">
+              <button type="button" class="btn btn-outline-primary" (click)="generateTrackingNumber()"
+                      [disabled]="generatingTracking()">
+                <i class="bi bi-magic me-1"></i>Generate
+              </button>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-medium">Weight (kg) *</label>
+            <input type="number" step="0.01" min="0.01" class="form-control" formControlName="weight"
+                   [class.is-invalid]="hasError('weight')">
+            @if (hasError('weight')) {
+              <div class="invalid-feedback">Weight must be &gt; 0.</div>
+            }
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-medium">Customer *</label>
+            <select class="form-select" formControlName="customerId" [class.is-invalid]="hasError('customerId')">
+              @for (c of customers(); track c.customerId) {
+                <option [ngValue]="c.customerId">{{ c.customerCode }} — {{ c.name }}</option>
+              }
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-medium">Origin Hub *</label>
+            <select class="form-select" formControlName="originHubId" [class.is-invalid]="hasError('originHubId')">
+              @for (h of hubs(); track h.hubId) {
+                <option [ngValue]="h.hubId">{{ h.hubCode }} — {{ h.hubName }}</option>
+              }
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-medium">Assigned Driver</label>
+            <select class="form-select" formControlName="driverId">
+              <option [ngValue]="null">-- Unassigned --</option>
+              @for (d of drivers(); track d.driverId) {
+                <option [ngValue]="d.driverId">{{ d.fullName }} ({{ d.availabilityStatus }})</option>
+              }
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-medium">Expected Delivery Date *</label>
+            <input type="date" class="form-control" formControlName="expectedDeliveryDate"
+                   [class.is-invalid]="hasError('expectedDeliveryDate')">
+            @if (hasError('expectedDeliveryDate')) {
+              <div class="invalid-feedback">Expected delivery date is required.</div>
+            }
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-medium">Destination City *</label>
+            <input type="text" class="form-control" formControlName="destinationCity"
+                   [class.is-invalid]="hasError('destinationCity')">
+            @if (hasError('destinationCity')) {
+              <div class="invalid-feedback">Destination city is required.</div>
+            }
+          </div>
+          @if (editingShipment) {
+            <div class="col-md-6">
+              <label class="form-label fw-medium">Shipment Status</label>
+              <select class="form-select" formControlName="shipmentStatus">
+                @for (st of allStatuses; track st) {
+                  <option [value]="st">{{ st.replaceAll('_', ' ') }}</option>
+                }
+              </select>
+              <div class="form-text">Status transitions are validated against logistics rules.</div>
+            </div>
+          }
+          <div class="col-12">
+            <label class="form-label fw-medium">Destination Address *</label>
+            <textarea class="form-control" rows="2" formControlName="destinationAddress"
+                      [class.is-invalid]="hasError('destinationAddress')"></textarea>
+            @if (hasError('destinationAddress')) {
+              <div class="invalid-feedback">Destination address is required.</div>
+            }
+          </div>
+          <div class="col-12">
+            <label class="form-label fw-medium">{{ editingShipment ? 'Audit Remarks (if changing status)' : 'Initial Registration Remarks' }}</label>
+            <input type="text" class="form-control" formControlName="remarks"
+                   placeholder="Optional notes recorded in tracking history">
+          </div>
+        </div>
+        <div class="d-flex justify-content-end gap-2 mt-4">
+          <button type="button" class="btn btn-outline-secondary" (click)="closeModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary" [disabled]="saving()">
+            @if (saving()) { <span class="spinner-border spinner-border-sm me-1"></span> }
+            {{ editingShipment ? 'Save Changes' : 'Create Shipment' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+<app-confirm-dialog
+  [open]="!!confirmCancelTarget"
+  title="Cancel Shipment"
+  [message]="'Cancel shipment ' + (confirmCancelTarget?.trackingNumber || '') + '? This appends a CANCELLED tracking event and preserves audit history.'"
+  confirmLabel="Cancel Shipment"
+  confirmButtonClass="btn-danger"
+  [busy]="actionBusy"
+  (confirmed)="confirmCancelShipment()"
+  (cancelled)="confirmCancelTarget = null">
+</app-confirm-dialog>
+
+<app-confirm-dialog
+  [open]="!!confirmDeleteTarget"
+  title="Delete Shipment"
+  [message]="'Attempt to delete shipment ' + (confirmDeleteTarget?.trackingNumber || '') + '? Shipments with existing tracking history cannot be deleted.'"
+  confirmLabel="Delete"
+  [busy]="actionBusy"
+  (confirmed)="confirmDeleteShipment()"
+  (cancelled)="confirmDeleteTarget = null">
+</app-confirm-dialog>

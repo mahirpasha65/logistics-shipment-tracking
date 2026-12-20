@@ -1,0 +1,64 @@
+﻿=== java -version ===
+
+java.exe : openjdk version "21.0.13.1" 2026-11-17 LTS
+At line:7 char:10
++ $out += (& java -version 2>&1 | Out-String).Trim()
++          ~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (openjdk version... 2026-11-17 LTS:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+OpenJDK Runtime Environment Temurin-21.0.13.1+2 (build 21.0.13.1+2-LTS)
+OpenJDK 64-Bit Server VM Temurin-21.0.13.1+2 (build 21.0.13.1+2-LTS, mixed mode, sharing)
+
+=== javac -version ===
+
+javac 21.0.13.1
+
+=== mvn -version ===
+
+Apache Maven 3.9.16 (2bdd9fddda4b155ebf8000e807eb73fd829a51d5)
+Maven home: C:\Users\vatsa\tools\apache-maven-3.9.16
+Java version: 21.0.13.1, vendor: Eclipse Adoptium, runtime: C:\Program Files\Eclipse Adoptium\jdk-21.0.13.10002-hotspot
+Default locale: en_IN, platform encoding: UTF-8
+OS name: "windows 11", version: "10.0", arch: "amd64", family: "windows"
+
+=== node -v ===
+
+v26.15.0
+
+=== npm -v ===
+
+11.21.3
+
+=== ng version ===
+
+_                      _                 ____ _     ___
+    / \   _ __   __ _ _   _| | __ _ _ __     / ___| |   |_ _|
+   / △ \ | '_ \ / _` | | | | |/ _` | '__|   | |   | |    | |
+  / ___ \| | | | (_| | |_| | | (_| | |      | |___| |___ | |
+ /_/   \_\_| |_|\__, |\__,_|_|\__,_|_|       \____|_____|___|
+                |___/
+    
+
+Angular CLI       : 22.3.1
+Node.js           : 26.15.0
+Package Manager   : npm 11.21.3
+Operating System  : win32 x64
+
+=== newman --version ===
+
+6.2.3
+
+=== mysql --version ===
+
+C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe  Ver 8.0.46 for Win64 on x86_64 (MySQL Community Server - GPL)
+
+=== git --version ===
+
+git version 2.53.0.windows.2
+
+=== code --version ===
+
+1.150.0
+c1c08d4bc39acf595a956a93846b9cd257d466af
+x64

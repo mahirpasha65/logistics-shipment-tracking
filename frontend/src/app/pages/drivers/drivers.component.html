@@ -1,0 +1,170 @@
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+  <div>
+    <h4 class="fw-bold mb-1">Driver Management</h4>
+    <p class="text-muted mb-0 small">Manage fleet drivers, licences, and live dispatch availability status.</p>
+  </div>
+  <button type="button" class="btn btn-primary" (click)="openCreateModal()">
+    <i class="bi bi-person-badge me-1"></i>Add Driver
+  </button>
+</div>
+
+<div class="card-clean p-3 mb-3">
+  <form class="row g-2 align-items-center" (ngSubmit)="loadDrivers()">
+    <div class="col-md-5">
+      <div class="input-group">
+        <span class="input-group-text"><i class="bi bi-search text-muted"></i></span>
+        <input type="text" class="form-control" name="searchTerm" [(ngModel)]="searchTerm"
+               placeholder="Search code, name, licence number, or phone...">
+      </div>
+    </div>
+    <div class="col-md-3">
+      <select class="form-select" name="availabilityFilter" [(ngModel)]="availabilityFilter" (change)="loadDrivers()">
+        <option value="">All Availability</option>
+        @for (status of availabilityOptions; track status) {
+          <option [value]="status">{{ status.replaceAll('_', ' ') }}</option>
+        }
+      </select>
+    </div>
+    <div class="col-auto d-flex gap-2">
+      <button type="submit" class="btn btn-outline-primary">Search</button>
+      @if (searchTerm || availabilityFilter) {
+        <button type="button" class="btn btn-outline-secondary" (click)="clearFilters()">Reset</button>
+      }
+    </div>
+    <div class="col text-end text-muted small">
+      <strong>{{ sortedDrivers().length }}</strong> driver(s)
+    </div>
+  </form>
+</div>
+
+@if (error()) {
+  <div class="alert alert-danger">{{ error() }}</div>
+}
+
+<div class="card-clean overflow-hidden">
+  @if (loading()) {
+    <div class="p-5 text-center"><div class="spinner-border text-primary"></div></div>
+  } @else if (sortedDrivers().length === 0) {
+    <div class="p-5 text-center text-muted">No drivers found.</div>
+  } @else {
+    <div class="table-responsive">
+      <table class="table table-hover table-clean mb-0">
+        <thead>
+          <tr>
+            <th class="sortable" (click)="toggleSort('driverCode')">
+              Code <i class="bi bi-arrow-down-up ms-1 small opacity-75"></i>
+            </th>
+            <th class="sortable" (click)="toggleSort('fullName')">
+              Full Name <i class="bi bi-arrow-down-up ms-1 small opacity-75"></i>
+            </th>
+            <th>Phone</th>
+            <th>Licence #</th>
+            <th class="sortable" (click)="toggleSort('availabilityStatus')">
+              Status <i class="bi bi-arrow-down-up ms-1 small opacity-75"></i>
+            </th>
+            <th>Quick Availability</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (d of sortedDrivers(); track d.driverId) {
+            <tr>
+              <td class="font-monospace fw-semibold">{{ d.driverCode }}</td>
+              <td class="fw-medium">{{ d.fullName }}</td>
+              <td class="text-nowrap">{{ d.phone }}</td>
+              <td class="font-monospace">{{ d.licenceNumber }}</td>
+              <td><app-status-badge [status]="d.availabilityStatus"></app-status-badge></td>
+              <td style="width: 170px;">
+                <select class="form-select form-select-sm"
+                        [ngModel]="d.availabilityStatus"
+                        (ngModelChange)="changeAvailability(d, $event)">
+                  @for (opt of availabilityOptions; track opt) {
+                    <option [value]="opt">{{ opt.replaceAll('_', ' ') }}</option>
+                  }
+                </select>
+              </td>
+              <td class="text-end text-nowrap">
+                <button type="button" class="btn btn-sm btn-outline-primary me-1" title="Edit"
+                        (click)="openEditModal(d)">
+                  <i class="bi bi-pencil"></i>
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-danger" title="Delete"
+                        (click)="requestDelete(d)">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>
+
+@if (modalOpen) {
+  <div class="modal-backdrop-custom">
+    <div class="modal-dialog-custom">
+      <div class="p-4 border-bottom d-flex justify-content-between align-items-center">
+        <h5 class="fw-bold mb-0">{{ editingDriverId ? 'Edit Driver' : 'Register New Driver' }}</h5>
+        <button type="button" class="btn-close" (click)="closeModal()"></button>
+      </div>
+      <form [formGroup]="form" (ngSubmit)="saveDriver()" class="p-4">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label fw-medium">Driver Code *</label>
+            <input type="text" class="form-control" formControlName="driverCode" [class.is-invalid]="hasError('driverCode')">
+            @if (hasError('driverCode')) {
+              <div class="invalid-feedback">Driver code is required.</div>
+            }
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-medium">Availability Status *</label>
+            <select class="form-select" formControlName="availabilityStatus">
+              @for (opt of availabilityOptions; track opt) {
+                <option [value]="opt">{{ opt.replaceAll('_', ' ') }}</option>
+              }
+            </select>
+          </div>
+          <div class="col-12">
+            <label class="form-label fw-medium">Full Name *</label>
+            <input type="text" class="form-control" formControlName="fullName" [class.is-invalid]="hasError('fullName')">
+            @if (hasError('fullName')) {
+              <div class="invalid-feedback">Full name is required.</div>
+            }
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-medium">Phone *</label>
+            <input type="text" class="form-control" formControlName="phone" [class.is-invalid]="hasError('phone')">
+            @if (hasError('phone')) {
+              <div class="invalid-feedback">Valid phone number is required.</div>
+            }
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-medium">Licence Number *</label>
+            <input type="text" class="form-control" formControlName="licenceNumber" [class.is-invalid]="hasError('licenceNumber')">
+            @if (hasError('licenceNumber')) {
+              <div class="invalid-feedback">Unique licence number is required.</div>
+            }
+          </div>
+        </div>
+        <div class="d-flex justify-content-end gap-2 mt-4">
+          <button type="button" class="btn btn-outline-secondary" (click)="closeModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary" [disabled]="saving()">
+            @if (saving()) { <span class="spinner-border spinner-border-sm me-1"></span> }
+            {{ editingDriverId ? 'Update Driver' : 'Create Driver' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+<app-confirm-dialog
+  [open]="!!confirmDeleteTarget"
+  title="Delete Driver"
+  [message]="'Delete driver ' + (confirmDeleteTarget?.fullName || '') + '? Drivers assigned to shipments cannot be deleted.'"
+  confirmLabel="Delete"
+  [busy]="deleting"
+  (confirmed)="confirmDelete()"
+  (cancelled)="confirmDeleteTarget = null">
+</app-confirm-dialog>
