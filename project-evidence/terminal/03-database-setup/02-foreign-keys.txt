@@ -1,9 +1,0 @@
-﻿+-----------------+-----------------------------+---------------+-----------------------+------------------------+
-| TABLE_NAME      | CONSTRAINT_NAME             | COLUMN_NAME   | REFERENCED_TABLE_NAME | REFERENCED_COLUMN_NAME |
-+-----------------+-----------------------------+---------------+-----------------------+------------------------+
-| shipments       | fk_shipments_customer       | customer_id   | customers             | customer_id            |
-| shipments       | fk_shipments_driver         | driver_id     | drivers               | driver_id              |
-| shipments       | fk_shipments_origin_hub     | origin_hub_id | hubs                  | hub_id                 |
-| tracking_events | fk_tracking_events_hub      | hub_id        | hubs                  | hub_id                 |
-| tracking_events | fk_tracking_events_shipment | shipment_id   | shipments             | shipment_id            |
-+-----------------+-----------------------------+---------------+-----------------------+------------------------+
